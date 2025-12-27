@@ -1,0 +1,6 @@
+body { background: #f7f9fb; }
+.navbar-brand { font-weight: 600; }
+.card { border-radius: 10px; }
+.table thead th { white-space: nowrap; }
+.badge-status { font-size: 0.85rem; }
+

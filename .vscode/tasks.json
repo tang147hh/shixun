@@ -1,0 +1,53 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "mvn: package",
+      "type": "shell",
+      "command": "mvn -q clean package -DskipTests",
+      "group": "build",
+      "problemMatcher": "$javac"
+    },
+    {
+      "label": "tomcat: deploy war",
+      "type": "shell",
+      "dependsOn": ["mvn: package"],
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-Command",
+        "$tomcat=$env:TOMCAT_HOME; if([string]::IsNullOrWhiteSpace($tomcat)){ throw '请先设置环境变量 TOMCAT_HOME（Tomcat 根目录）'; } $src=Join-Path (Get-Location) 'target\\lab-reservation.war'; if(!(Test-Path $src)){ throw '未找到 target\\lab-reservation.war，请先构建'; } $dst=Join-Path $tomcat 'webapps\\lab-reservation.war'; Copy-Item -Force $src $dst; Write-Host ('已复制到: ' + $dst)"
+      ],
+      "group": "build"
+    },
+    {
+      "label": "tomcat: startup",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-Command",
+        "$tomcat=$env:TOMCAT_HOME; if([string]::IsNullOrWhiteSpace($tomcat)){ throw '请先设置环境变量 TOMCAT_HOME（Tomcat 根目录）'; } $bat=Join-Path $tomcat 'bin\\startup.bat'; if(!(Test-Path $bat)){ throw ('找不到: ' + $bat); } & $bat; Write-Host 'Tomcat 已执行启动脚本'"
+      ],
+      "group": "test"
+    },
+    {
+      "label": "tomcat: shutdown",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-Command",
+        "$tomcat=$env:TOMCAT_HOME; if([string]::IsNullOrWhiteSpace($tomcat)){ throw '请先设置环境变量 TOMCAT_HOME（Tomcat 根目录）'; } $bat=Join-Path $tomcat 'bin\\shutdown.bat'; if(!(Test-Path $bat)){ throw ('找不到: ' + $bat); } & $bat; Write-Host 'Tomcat 已执行关闭脚本'"
+      ],
+      "group": "test"
+    }
+  ]
+}
+
